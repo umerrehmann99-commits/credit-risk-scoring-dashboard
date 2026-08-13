@@ -366,8 +366,8 @@ if st.button(
     st.divider()
     st.subheader("Applicant Risk Profile")
 
-    st.markdown(
-        f"""
+    st.html(
+    dedent(f"""
         <div style="
             display:grid;
             grid-template-columns:repeat(3, 1fr);
@@ -595,8 +595,7 @@ if st.button(
             </span>
 
         </div>
-        """,
-        unsafe_allow_html=True
+        """)
     )
 
 
