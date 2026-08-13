@@ -288,6 +288,10 @@ if st.button(
     use_container_width=True
 ):
 
+    # -----------------------------------------------------
+    # BUILD APPLICANT DATA
+    # -----------------------------------------------------
+
     applicant = pd.DataFrame(
         [{
             col: inputs[col]
@@ -296,6 +300,10 @@ if st.button(
     )
 
     processed = preprocessor.transform(applicant)
+
+    # -----------------------------------------------------
+    # PREDICTION
+    # -----------------------------------------------------
 
     bad_index = np.where(
         model.classes_ == 0
@@ -306,305 +314,300 @@ if st.button(
     )[0, bad_index]
 
     risk_score = round(
-        850 - bad_probability * 550
+        850 - (bad_probability * 550)
+    )
+
+    risk_percent = bad_probability * 100
+
+
+    # -----------------------------------------------------
+    # CATEGORY + COLORS
+    # -----------------------------------------------------
+
+    if bad_probability < 0.25:
+
+        category = "LOW RISK"
+        category_color = "#22c55e"
+        category_soft = "rgba(34, 197, 94, 0.12)"
+        category_border = "rgba(34, 197, 94, 0.35)"
+
+    elif bad_probability < 0.50:
+
+        category = "MEDIUM RISK"
+        category_color = "#f59e0b"
+        category_soft = "rgba(245, 158, 11, 0.12)"
+        category_border = "rgba(245, 158, 11, 0.35)"
+
+    else:
+
+        category = "HIGH RISK"
+        category_color = "#ef4444"
+        category_soft = "rgba(239, 68, 68, 0.12)"
+        category_border = "rgba(239, 68, 68, 0.35)"
+
+
+    decision = (
+        "REVIEW REQUIRED"
+        if bad_probability >= threshold
+        else "LOW-RISK PASS"
+    )
+
+    decision_color = (
+        "#22c55e"
+        if decision == "LOW-RISK PASS"
+        else category_color
     )
 
 
-# -----------------------------------------------------
-# CATEGORY + VISUAL COLORS
-# -----------------------------------------------------
-
-if bad_probability < 0.25:
-    category = "LOW RISK"
-    category_color = "#22c55e"
-    category_soft = "rgba(34, 197, 94, 0.12)"
-    category_border = "rgba(34, 197, 94, 0.35)"
-
-elif bad_probability < 0.50:
-    category = "MEDIUM RISK"
-    category_color = "#f59e0b"
-    category_soft = "rgba(245, 158, 11, 0.12)"
-    category_border = "rgba(245, 158, 11, 0.35)"
-
-else:
-    category = "HIGH RISK"
-    category_color = "#ef4444"
-    category_soft = "rgba(239, 68, 68, 0.12)"
-    category_border = "rgba(239, 68, 68, 0.35)"
-
-
-decision = (
-    "REVIEW REQUIRED"
-    if bad_probability >= threshold
-    else "LOW-RISK PASS"
-)
-
-decision_color = (
-    category_color
-    if decision == "REVIEW REQUIRED"
-    else "#22c55e"
-)
-
-risk_percent = bad_probability * 100
-
     # -----------------------------------------------------
-# PREMIUM RESULT CARDS
-# -----------------------------------------------------
+    # RESULT
+    # -----------------------------------------------------
 
-st.divider()
-st.subheader("Applicant Risk Profile")
+    st.divider()
+    st.subheader("Applicant Risk Profile")
 
-st.markdown(
-    f"""
-    <div style="
-        display:grid;
-        grid-template-columns:repeat(auto-fit, minmax(230px, 1fr));
-        gap:18px;
-        margin-top:18px;
-        margin-bottom:28px;
-    ">
-
-        <!-- Probability -->
+    st.markdown(
+        f"""
         <div style="
-            background:linear-gradient(
-                145deg,
-                rgba(30,41,59,0.95),
-                rgba(15,23,42,0.95)
-            );
-            border:1px solid rgba(59,130,246,0.30);
-            border-top:3px solid #3b82f6;
-            border-radius:18px;
-            padding:24px;
-            box-shadow:0 14px 35px rgba(0,0,0,0.22);
+            display:grid;
+            grid-template-columns:repeat(3, 1fr);
+            gap:18px;
+            margin:18px 0 26px 0;
         ">
-            <div style="
-                color:#93c5fd;
-                font-size:12px;
-                font-weight:700;
-                letter-spacing:0.6px;
-                margin-bottom:10px;
-            ">
-                BAD CREDIT PROBABILITY
-            </div>
 
             <div style="
-                color:#ffffff;
-                font-size:38px;
-                font-weight:800;
+                background:linear-gradient(
+                    145deg,
+                    rgba(30,41,59,0.96),
+                    rgba(15,23,42,0.96)
+                );
+                border:1px solid rgba(59,130,246,0.35);
+                border-top:3px solid #3b82f6;
+                border-radius:18px;
+                padding:24px;
             ">
-                {bad_probability:.1%}
+                <div style="
+                    color:#93c5fd;
+                    font-size:12px;
+                    font-weight:700;
+                    letter-spacing:0.6px;
+                ">
+                    BAD CREDIT PROBABILITY
+                </div>
+
+                <div style="
+                    color:white;
+                    font-size:38px;
+                    font-weight:800;
+                    margin-top:8px;
+                ">
+                    {bad_probability:.1%}
+                </div>
             </div>
+
+
+            <div style="
+                background:linear-gradient(
+                    145deg,
+                    rgba(30,41,59,0.96),
+                    rgba(15,23,42,0.96)
+                );
+                border:1px solid rgba(139,92,246,0.35);
+                border-top:3px solid #8b5cf6;
+                border-radius:18px;
+                padding:24px;
+            ">
+                <div style="
+                    color:#c4b5fd;
+                    font-size:12px;
+                    font-weight:700;
+                    letter-spacing:0.6px;
+                ">
+                    MODEL RISK SCORE
+                </div>
+
+                <div style="
+                    color:white;
+                    font-size:38px;
+                    font-weight:800;
+                    margin-top:8px;
+                ">
+                    {risk_score}
+                </div>
+
+                <div style="
+                    color:#64748b;
+                    font-size:11px;
+                    margin-top:3px;
+                ">
+                    Custom 300–850 scale
+                </div>
+            </div>
+
+
+            <div style="
+                background:{category_soft};
+                border:1px solid {category_border};
+                border-top:3px solid {category_color};
+                border-radius:18px;
+                padding:24px;
+            ">
+                <div style="
+                    color:#94a3b8;
+                    font-size:12px;
+                    font-weight:700;
+                    letter-spacing:0.6px;
+                ">
+                    RISK CATEGORY
+                </div>
+
+                <div style="
+                    display:flex;
+                    align-items:center;
+                    gap:12px;
+                    margin-top:12px;
+                ">
+
+                    <div style="
+                        width:17px;
+                        height:17px;
+                        border-radius:50%;
+                        background:{category_color};
+                        box-shadow:0 0 18px {category_color};
+                    ">
+                    </div>
+
+                    <div style="
+                        color:{category_color};
+                        font-size:28px;
+                        font-weight:800;
+                    ">
+                        {category}
+                    </div>
+
+                </div>
+            </div>
+
         </div>
 
 
-        <!-- Risk Score -->
         <div style="
-            background:linear-gradient(
-                145deg,
-                rgba(30,41,59,0.95),
-                rgba(15,23,42,0.95)
-            );
-            border:1px solid rgba(139,92,246,0.30);
-            border-top:3px solid #8b5cf6;
+            background:rgba(15,23,42,0.70);
+            border:1px solid rgba(148,163,184,0.15);
             border-radius:18px;
-            padding:24px;
-            box-shadow:0 14px 35px rgba(0,0,0,0.22);
+            padding:22px 24px;
+            margin-bottom:18px;
         ">
-            <div style="
-                color:#c4b5fd;
-                font-size:12px;
-                font-weight:700;
-                letter-spacing:0.6px;
-                margin-bottom:10px;
-            ">
-                MODEL RISK SCORE
-            </div>
-
-            <div style="
-                color:#ffffff;
-                font-size:38px;
-                font-weight:800;
-            ">
-                {risk_score}
-            </div>
-
-            <div style="
-                color:#64748b;
-                font-size:12px;
-                margin-top:4px;
-            ">
-                Custom 300–850 scale
-            </div>
-        </div>
-
-
-        <!-- Risk Category -->
-        <div style="
-            background:{category_soft};
-            border:1px solid {category_border};
-            border-top:3px solid {category_color};
-            border-radius:18px;
-            padding:24px;
-            box-shadow:0 14px 35px rgba(0,0,0,0.22);
-        ">
-            <div style="
-                color:#94a3b8;
-                font-size:12px;
-                font-weight:700;
-                letter-spacing:0.6px;
-                margin-bottom:12px;
-            ">
-                RISK CATEGORY
-            </div>
 
             <div style="
                 display:flex;
-                align-items:center;
-                gap:12px;
+                justify-content:space-between;
+                margin-bottom:14px;
             ">
-                <div style="
-                    width:16px;
-                    height:16px;
-                    border-radius:50%;
-                    background:{category_color};
-                    box-shadow:0 0 18px {category_color};
-                "></div>
 
-                <div style="
+                <span style="
+                    color:#94a3b8;
+                    font-size:12px;
+                    font-weight:700;
+                    letter-spacing:0.6px;
+                ">
+                    RISK GAUGE
+                </span>
+
+                <span style="
                     color:{category_color};
-                    font-size:30px;
                     font-weight:800;
                 ">
-                    {category}
-                </div>
+                    {risk_percent:.1f}%
+                </span>
+
             </div>
-        </div>
 
-    </div>
-
-
-    <!-- Risk Gauge -->
-
-    <div style="
-        background:rgba(15,23,42,0.65);
-        border:1px solid rgba(148,163,184,0.14);
-        border-radius:18px;
-        padding:22px 24px;
-        margin-bottom:18px;
-    ">
-
-        <div style="
-            display:flex;
-            justify-content:space-between;
-            align-items:center;
-            margin-bottom:14px;
-        ">
-            <span style="
-                color:#94a3b8;
-                font-size:12px;
-                font-weight:700;
-                letter-spacing:0.6px;
-            ">
-                RISK GAUGE
-            </span>
-
-            <span style="
-                color:{category_color};
-                font-weight:800;
-            ">
-                {risk_percent:.1f}%
-            </span>
-        </div>
-
-
-        <div style="
-            position:relative;
-            height:12px;
-            border-radius:999px;
-            background:linear-gradient(
-                90deg,
-                #22c55e 0%,
-                #22c55e 25%,
-                #f59e0b 25%,
-                #f59e0b 50%,
-                #ef4444 50%,
-                #ef4444 100%
-            );
-        ">
 
             <div style="
-                position:absolute;
-                left:calc({risk_percent:.1f}% - 9px);
-                top:-5px;
-                width:22px;
-                height:22px;
-                background:#ffffff;
-                border:4px solid {category_color};
-                border-radius:50%;
-                box-shadow:0 0 15px {category_color};
+                position:relative;
+                height:12px;
+                border-radius:999px;
+                background:linear-gradient(
+                    90deg,
+                    #22c55e 0%,
+                    #22c55e 25%,
+                    #f59e0b 25%,
+                    #f59e0b 50%,
+                    #ef4444 50%,
+                    #ef4444 100%
+                );
             ">
+
+                <div style="
+                    position:absolute;
+                    left:calc({risk_percent:.1f}% - 10px);
+                    top:-5px;
+                    width:22px;
+                    height:22px;
+                    background:white;
+                    border:4px solid {category_color};
+                    border-radius:50%;
+                    box-shadow:0 0 14px {category_color};
+                ">
+                </div>
+
+            </div>
+
+
+            <div style="
+                display:flex;
+                justify-content:space-between;
+                margin-top:10px;
+                color:#64748b;
+                font-size:11px;
+            ">
+                <span>LOW &lt; 25%</span>
+                <span>MEDIUM 25–50%</span>
+                <span>HIGH ≥ 50%</span>
             </div>
 
         </div>
 
 
         <div style="
-            display:flex;
-            justify-content:space-between;
-            margin-top:10px;
-            font-size:11px;
-            color:#64748b;
+            padding:18px 20px;
+            border-radius:14px;
+            background:{category_soft};
+            border:1px solid {category_border};
+            margin-bottom:28px;
         ">
-            <span>LOW &lt; 25%</span>
-            <span>MEDIUM 25–50%</span>
-            <span>HIGH ≥ 50%</span>
+
+            <span style="
+                color:#94a3b8;
+                font-size:13px;
+            ">
+                DECISION
+            </span>
+
+            <span style="
+                color:{decision_color};
+                font-size:15px;
+                font-weight:800;
+                margin-left:10px;
+            ">
+                {decision}
+            </span>
+
         </div>
-
-    </div>
-
-
-    <!-- Decision -->
-
-    <div style="
-        padding:18px 20px;
-        border-radius:14px;
-        background:{category_soft};
-        border:1px solid {category_border};
-        margin-bottom:28px;
-    ">
-
-        <span style="
-            color:#94a3b8;
-            font-size:13px;
-        ">
-            DECISION
-        </span>
-
-        <span style="
-            margin-left:10px;
-            color:{decision_color};
-            font-size:15px;
-            font-weight:800;
-        ">
-            {decision}
-        </span>
-
-    </div>
-    """,
-    unsafe_allow_html=True
-)
+        """,
+        unsafe_allow_html=True
+    )
 
 
     # -----------------------------------------------------
-    # EXPLANATION
+    # INDIVIDUAL EXPLANATION
     # -----------------------------------------------------
 
     if hasattr(processed, "toarray"):
         values = processed.toarray().ravel()
-
     else:
         values = np.asarray(processed).ravel()
-
 
     feature_names = (
         preprocessor.get_feature_names_out()
@@ -614,26 +617,25 @@ st.markdown(
 
     contributions = values * coefficients
 
-
     explanation = pd.DataFrame({
         "Feature": feature_names,
         "Contribution": contributions
     })
 
-
     explanation = explanation[
         explanation["Contribution"].abs() > 1e-10
     ].copy()
 
-
     explanation["Feature"] = (
         explanation["Feature"]
         .str.replace(
-            "categorical__", "",
+            "categorical__",
+            "",
             regex=False
         )
         .str.replace(
-            "numeric__", "",
+            "numeric__",
+            "",
             regex=False
         )
         .str.replace(
@@ -643,13 +645,11 @@ st.markdown(
         )
     )
 
-
     risk_factors = (
         explanation
         .sort_values("Contribution")
         .head(3)
     )
-
 
     protective_factors = (
         explanation
@@ -661,14 +661,19 @@ st.markdown(
     )
 
 
-    st.subheader("Why did the model give this result?")
+    # -----------------------------------------------------
+    # EXPLANATION UI
+    # -----------------------------------------------------
 
-    r1, r2 = st.columns(2)
+    st.subheader(
+        "Why did the model give this result?"
+    )
 
+    risk_col, protective_col = st.columns(2)
 
-    with r1:
+    with risk_col:
 
-        st.markdown("#### 🔴 Top Risk Factors")
+        st.markdown("### 🔴 Top Risk Factors")
 
         for _, row in risk_factors.iterrows():
 
@@ -678,9 +683,9 @@ st.markdown(
             )
 
 
-    with r2:
+    with protective_col:
 
-        st.markdown("#### 🟢 Protective Factors")
+        st.markdown("### 🟢 Protective Factors")
 
         for _, row in protective_factors.iterrows():
 
