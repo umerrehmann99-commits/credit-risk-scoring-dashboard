@@ -11,11 +11,144 @@ import streamlit as st
 # ---------------------------------------------------------
 
 st.set_page_config(
+    
     page_title="Credit Risk Scorer",
     page_icon="📊",
     layout="wide"
 )
+st.markdown("""
+<style>
 
+/* MAIN APP */
+.stApp {
+    background:
+        radial-gradient(circle at 10% 0%, rgba(59,130,246,0.15), transparent 32%),
+        radial-gradient(circle at 90% 10%, rgba(168,85,247,0.13), transparent 30%),
+        #0b1020;
+    color: #f8fafc;
+}
+
+.block-container {
+    max-width: 1280px;
+    padding-top: 2.5rem;
+    padding-bottom: 4rem;
+}
+
+/* HEADINGS */
+h1 {
+    font-size: 3rem !important;
+    font-weight: 800 !important;
+    letter-spacing: -1.5px;
+
+    background: linear-gradient(
+        90deg,
+        #ffffff 0%,
+        #93c5fd 45%,
+        #c4b5fd 100%
+    );
+
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+h2, h3 {
+    color: #f8fafc !important;
+    font-weight: 700 !important;
+}
+
+/* INPUT LABELS */
+label {
+    color: #dbeafe !important;
+    font-weight: 600 !important;
+}
+
+/* INPUTS */
+div[data-baseweb="select"] > div,
+div[data-baseweb="input"] > div {
+    background: rgba(30, 41, 59, 0.90) !important;
+    border: 1px solid rgba(148, 163, 184, 0.22) !important;
+    border-radius: 12px !important;
+    min-height: 48px;
+}
+
+div[data-baseweb="select"] > div:hover,
+div[data-baseweb="input"] > div:hover {
+    border-color: #60a5fa !important;
+}
+
+/* BUTTON */
+.stButton > button {
+    width: 100%;
+    border: none !important;
+    border-radius: 12px !important;
+    padding: 0.9rem 1.4rem !important;
+
+    background: linear-gradient(
+        90deg,
+        #2563eb 0%,
+        #7c3aed 100%
+    ) !important;
+
+    color: white !important;
+    font-size: 1rem !important;
+    font-weight: 700 !important;
+
+    box-shadow: 0 10px 30px rgba(37,99,235,0.25);
+    transition: all 0.2s ease;
+}
+
+.stButton > button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 34px rgba(124,58,237,0.35);
+}
+
+/* METRIC CARDS */
+div[data-testid="stMetric"] {
+    background: linear-gradient(
+        145deg,
+        rgba(30,41,59,0.96),
+        rgba(15,23,42,0.96)
+    );
+
+    border: 1px solid rgba(148,163,184,0.16);
+    border-radius: 16px;
+    padding: 22px 24px;
+    box-shadow: 0 12px 35px rgba(0,0,0,0.22);
+}
+
+div[data-testid="stMetricLabel"] {
+    color: #94a3b8 !important;
+}
+
+div[data-testid="stMetricValue"] {
+    color: #ffffff !important;
+    font-weight: 800 !important;
+}
+
+/* ALERTS */
+div[data-testid="stAlert"] {
+    border-radius: 14px !important;
+}
+
+hr {
+    border-color: rgba(148,163,184,0.15) !important;
+}
+
+[data-testid="stCaptionContainer"] {
+    color: #94a3b8 !important;
+}
+
+/* HIDE DEFAULT STREAMLIT UI */
+#MainMenu {
+    visibility: hidden;
+}
+
+footer {
+    visibility: hidden;
+}
+
+</style>
+""", unsafe_allow_html=True)
 
 # ---------------------------------------------------------
 # LOAD MODEL
@@ -56,11 +189,32 @@ FRIENDLY_LABELS = {
 # HEADER
 # ---------------------------------------------------------
 
-st.title("Credit Risk Scoring Dashboard")
+st.markdown(
+    """
+    <div style="padding: 10px 0 14px 0;">
+        <div style="
+            display:inline-block;
+            padding:6px 12px;
+            border-radius:999px;
+            background:rgba(59,130,246,0.12);
+            border:1px solid rgba(96,165,250,0.25);
+            color:#93c5fd;
+            font-size:12px;
+            font-weight:700;
+            letter-spacing:0.7px;
+        ">
+            MACHINE LEARNING · CREDIT ANALYTICS
+        </div>
+    </div>
+    """,
+    unsafe_allow_html=True
+)
+
+st.title("Credit Risk Intelligence")
 
 st.caption(
-    "Protected-feature-excluded Logistic Regression model · "
-    "Probability-based risk assessment"
+    "Probability-based borrower risk assessment with "
+    "explainable Logistic Regression."
 )
 
 
