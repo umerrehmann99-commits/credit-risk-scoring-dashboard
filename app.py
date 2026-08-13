@@ -310,69 +310,289 @@ if st.button(
     )
 
 
+# -----------------------------------------------------
+# CATEGORY + VISUAL COLORS
+# -----------------------------------------------------
+
+if bad_probability < 0.25:
+    category = "LOW RISK"
+    category_color = "#22c55e"
+    category_soft = "rgba(34, 197, 94, 0.12)"
+    category_border = "rgba(34, 197, 94, 0.35)"
+
+elif bad_probability < 0.50:
+    category = "MEDIUM RISK"
+    category_color = "#f59e0b"
+    category_soft = "rgba(245, 158, 11, 0.12)"
+    category_border = "rgba(245, 158, 11, 0.35)"
+
+else:
+    category = "HIGH RISK"
+    category_color = "#ef4444"
+    category_soft = "rgba(239, 68, 68, 0.12)"
+    category_border = "rgba(239, 68, 68, 0.35)"
+
+
+decision = (
+    "REVIEW REQUIRED"
+    if bad_probability >= threshold
+    else "LOW-RISK PASS"
+)
+
+decision_color = (
+    category_color
+    if decision == "REVIEW REQUIRED"
+    else "#22c55e"
+)
+
+risk_percent = bad_probability * 100
+
     # -----------------------------------------------------
-    # CATEGORY
-    # -----------------------------------------------------
+# PREMIUM RESULT CARDS
+# -----------------------------------------------------
 
-    if bad_probability < 0.25:
-        category = "LOW RISK"
-        category_icon = "🟢"
+st.divider()
+st.subheader("Applicant Risk Profile")
 
-    elif bad_probability < 0.50:
-        category = "MEDIUM RISK"
-        category_icon = "🟡"
+st.markdown(
+    f"""
+    <div style="
+        display:grid;
+        grid-template-columns:repeat(auto-fit, minmax(230px, 1fr));
+        gap:18px;
+        margin-top:18px;
+        margin-bottom:28px;
+    ">
 
-    else:
-        category = "HIGH RISK"
-        category_icon = "🔴"
+        <!-- Probability -->
+        <div style="
+            background:linear-gradient(
+                145deg,
+                rgba(30,41,59,0.95),
+                rgba(15,23,42,0.95)
+            );
+            border:1px solid rgba(59,130,246,0.30);
+            border-top:3px solid #3b82f6;
+            border-radius:18px;
+            padding:24px;
+            box-shadow:0 14px 35px rgba(0,0,0,0.22);
+        ">
+            <div style="
+                color:#93c5fd;
+                font-size:12px;
+                font-weight:700;
+                letter-spacing:0.6px;
+                margin-bottom:10px;
+            ">
+                BAD CREDIT PROBABILITY
+            </div>
+
+            <div style="
+                color:#ffffff;
+                font-size:38px;
+                font-weight:800;
+            ">
+                {bad_probability:.1%}
+            </div>
+        </div>
 
 
-    decision = (
-        "REVIEW REQUIRED"
-        if bad_probability >= threshold
-        else "LOW-RISK PASS"
-    )
+        <!-- Risk Score -->
+        <div style="
+            background:linear-gradient(
+                145deg,
+                rgba(30,41,59,0.95),
+                rgba(15,23,42,0.95)
+            );
+            border:1px solid rgba(139,92,246,0.30);
+            border-top:3px solid #8b5cf6;
+            border-radius:18px;
+            padding:24px;
+            box-shadow:0 14px 35px rgba(0,0,0,0.22);
+        ">
+            <div style="
+                color:#c4b5fd;
+                font-size:12px;
+                font-weight:700;
+                letter-spacing:0.6px;
+                margin-bottom:10px;
+            ">
+                MODEL RISK SCORE
+            </div>
+
+            <div style="
+                color:#ffffff;
+                font-size:38px;
+                font-weight:800;
+            ">
+                {risk_score}
+            </div>
+
+            <div style="
+                color:#64748b;
+                font-size:12px;
+                margin-top:4px;
+            ">
+                Custom 300–850 scale
+            </div>
+        </div>
 
 
-    # -----------------------------------------------------
-    # MAIN METRICS
-    # -----------------------------------------------------
+        <!-- Risk Category -->
+        <div style="
+            background:{category_soft};
+            border:1px solid {category_border};
+            border-top:3px solid {category_color};
+            border-radius:18px;
+            padding:24px;
+            box-shadow:0 14px 35px rgba(0,0,0,0.22);
+        ">
+            <div style="
+                color:#94a3b8;
+                font-size:12px;
+                font-weight:700;
+                letter-spacing:0.6px;
+                margin-bottom:12px;
+            ">
+                RISK CATEGORY
+            </div>
 
-    st.divider()
+            <div style="
+                display:flex;
+                align-items:center;
+                gap:12px;
+            ">
+                <div style="
+                    width:16px;
+                    height:16px;
+                    border-radius:50%;
+                    background:{category_color};
+                    box-shadow:0 0 18px {category_color};
+                "></div>
 
-    st.subheader("Applicant Risk Profile")
+                <div style="
+                    color:{category_color};
+                    font-size:30px;
+                    font-weight:800;
+                ">
+                    {category}
+                </div>
+            </div>
+        </div>
 
-    m1, m2, m3 = st.columns(3)
+    </div>
 
-    m1.metric(
-        "Bad Credit Probability",
-        f"{bad_probability:.1%}"
-    )
 
-    m2.metric(
-        "Model Risk Score",
-        f"{risk_score}"
-    )
+    <!-- Risk Gauge -->
 
-    m3.metric(
-        "Risk Category",
-        f"{category_icon} {category}"
-    )
+    <div style="
+        background:rgba(15,23,42,0.65);
+        border:1px solid rgba(148,163,184,0.14);
+        border-radius:18px;
+        padding:22px 24px;
+        margin-bottom:18px;
+    ">
 
-    st.progress(
-        min(float(bad_probability), 1.0)
-    )
+        <div style="
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            margin-bottom:14px;
+        ">
+            <span style="
+                color:#94a3b8;
+                font-size:12px;
+                font-weight:700;
+                letter-spacing:0.6px;
+            ">
+                RISK GAUGE
+            </span>
 
-    if decision == "REVIEW REQUIRED":
-        st.warning(
-            f"Decision: {decision} — "
-            f"review threshold is {threshold:.0%}."
-        )
+            <span style="
+                color:{category_color};
+                font-weight:800;
+            ">
+                {risk_percent:.1f}%
+            </span>
+        </div>
 
-    else:
-        st.success(
-            f"Decision: {decision}"
-        )
+
+        <div style="
+            position:relative;
+            height:12px;
+            border-radius:999px;
+            background:linear-gradient(
+                90deg,
+                #22c55e 0%,
+                #22c55e 25%,
+                #f59e0b 25%,
+                #f59e0b 50%,
+                #ef4444 50%,
+                #ef4444 100%
+            );
+        ">
+
+            <div style="
+                position:absolute;
+                left:calc({risk_percent:.1f}% - 9px);
+                top:-5px;
+                width:22px;
+                height:22px;
+                background:#ffffff;
+                border:4px solid {category_color};
+                border-radius:50%;
+                box-shadow:0 0 15px {category_color};
+            ">
+            </div>
+
+        </div>
+
+
+        <div style="
+            display:flex;
+            justify-content:space-between;
+            margin-top:10px;
+            font-size:11px;
+            color:#64748b;
+        ">
+            <span>LOW &lt; 25%</span>
+            <span>MEDIUM 25–50%</span>
+            <span>HIGH ≥ 50%</span>
+        </div>
+
+    </div>
+
+
+    <!-- Decision -->
+
+    <div style="
+        padding:18px 20px;
+        border-radius:14px;
+        background:{category_soft};
+        border:1px solid {category_border};
+        margin-bottom:28px;
+    ">
+
+        <span style="
+            color:#94a3b8;
+            font-size:13px;
+        ">
+            DECISION
+        </span>
+
+        <span style="
+            margin-left:10px;
+            color:{decision_color};
+            font-size:15px;
+            font-weight:800;
+        ">
+            {decision}
+        </span>
+
+    </div>
+    """,
+    unsafe_allow_html=True
+)
 
 
     # -----------------------------------------------------
